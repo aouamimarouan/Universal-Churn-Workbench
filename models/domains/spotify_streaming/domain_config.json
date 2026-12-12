@@ -1,0 +1,243 @@
+{
+  "domain_id": "spotify_streaming",
+  "display_name": "Spotify Streaming",
+  "description": "Calibrated customer churn model with ROI threshold optimization",
+  "is_builtin": false,
+  "target_col": "cancelled",
+  "positive_label": "Yes",
+  "value_column": "monthly_fee",
+  "value_label": "Monthly Fee ($)",
+  "optimal_threshold": 0.13,
+  "risk_tiers": {
+    "low_max": 0.13,
+    "medium_max": 0.5
+  },
+  "calibration_method": "isotonic",
+  "business_assumptions": {
+    "retention_cost": 4.0,
+    "saved_customer_value": 60.0,
+    "save_rate": 0.35
+  },
+  "test_metrics": {
+    "pr_auc": 0.5663,
+    "roc_auc": 0.8153,
+    "brier_score": 0.1095,
+    "brier_raw_val": 0.1233,
+    "net_profit_optimal": 336.0,
+    "net_profit_default_050": 336.0,
+    "train_rows": 1050,
+    "val_rows": 225,
+    "test_rows": 225,
+    "churn_rate": 0.188
+  },
+  "audit_summary": {
+    "dropped_columns": [
+      "subscriber_id",
+      "exit_survey_submitted"
+    ],
+    "leakage_warnings": [
+      "exit_survey_submitted (exit_survey_submitted): Single-feature AUC=0.987"
+    ],
+    "id_warnings": [
+      "subscriber_id (subscriber_id): Column name 'subscriber_id' matches an identifier/PII pattern."
+    ]
+  },
+  "global_shap_drivers": [
+    {
+      "feature": "days_since_last_play",
+      "label": "Days Since Last Play",
+      "mean_abs_shap": 0.7982
+    },
+    {
+      "feature": "payment_failures_90d",
+      "label": "Payment Failures 90D",
+      "mean_abs_shap": 0.5304
+    },
+    {
+      "feature": "minutes_streamed_30d",
+      "label": "Minutes Streamed 30D",
+      "mean_abs_shap": 0.4992
+    },
+    {
+      "feature": "playlists_created",
+      "label": "Playlists Created",
+      "mean_abs_shap": 0.3398
+    },
+    {
+      "feature": "months_subscribed",
+      "label": "Months Subscribed",
+      "mean_abs_shap": 0.3145
+    },
+    {
+      "feature": "skip_rate",
+      "label": "Skip Rate",
+      "mean_abs_shap": 0.3114
+    },
+    {
+      "feature": "offline_downloads",
+      "label": "Offline Downloads",
+      "mean_abs_shap": 0.2566
+    },
+    {
+      "feature": "monthly_fee",
+      "label": "Monthly Fee",
+      "mean_abs_shap": 0.1812
+    },
+    {
+      "feature": "country_Brazil",
+      "label": "Country: Brazil",
+      "mean_abs_shap": 0.1134
+    },
+    {
+      "feature": "country_UK",
+      "label": "Country: UK",
+      "mean_abs_shap": 0.0895
+    }
+  ],
+  "input_schema": [
+    {
+      "name": "monthly_fee",
+      "label": "Monthly Fee",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 3.0,
+      "max": 24.99,
+      "default": 11.99,
+      "step": 1.0
+    },
+    {
+      "name": "months_subscribed",
+      "label": "Months Subscribed",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 75,
+      "default": 30,
+      "step": 1
+    },
+    {
+      "name": "minutes_streamed_30d",
+      "label": "Minutes Streamed 30D",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 4710,
+      "default": 1835,
+      "step": 100
+    },
+    {
+      "name": "days_since_last_play",
+      "label": "Days Since Last Play",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 37,
+      "default": 3,
+      "step": 1
+    },
+    {
+      "name": "skip_rate",
+      "label": "Skip Rate",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 0.0,
+      "max": 1.78,
+      "default": 0.29,
+      "step": 0.01
+    },
+    {
+      "name": "playlists_created",
+      "label": "Playlists Created",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 33,
+      "default": 12,
+      "step": 1
+    },
+    {
+      "name": "payment_failures_90d",
+      "label": "Payment Failures 90D",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 4,
+      "default": 0,
+      "step": 1
+    },
+    {
+      "name": "offline_downloads",
+      "label": "Offline Downloads",
+      "kind": "binary",
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "Yes"
+    },
+    {
+      "name": "subscription_plan",
+      "label": "Subscription Plan",
+      "kind": "categorical",
+      "options": [
+        "Duo",
+        "Family",
+        "Individual",
+        "Student"
+      ],
+      "default": "Individual"
+    },
+    {
+      "name": "country",
+      "label": "Country",
+      "kind": "categorical",
+      "options": [
+        "Brazil",
+        "France",
+        "Germany",
+        "UK",
+        "US"
+      ],
+      "default": "US"
+    }
+  ],
+  "feature_names_out": [
+    "monthly_fee",
+    "months_subscribed",
+    "minutes_streamed_30d",
+    "days_since_last_play",
+    "skip_rate",
+    "playlists_created",
+    "payment_failures_90d",
+    "offline_downloads",
+    "subscription_plan_Duo",
+    "subscription_plan_Family",
+    "subscription_plan_Individual",
+    "subscription_plan_Student",
+    "country_Brazil",
+    "country_France",
+    "country_Germany",
+    "country_UK",
+    "country_US"
+  ],
+  "feature_labels": {
+    "monthly_fee": "Monthly Fee",
+    "months_subscribed": "Months Subscribed",
+    "minutes_streamed_30d": "Minutes Streamed 30D",
+    "days_since_last_play": "Days Since Last Play",
+    "skip_rate": "Skip Rate",
+    "playlists_created": "Playlists Created",
+    "payment_failures_90d": "Payment Failures 90D",
+    "offline_downloads": "Offline Downloads",
+    "subscription_plan_Duo": "Subscription Plan: Duo",
+    "subscription_plan_Family": "Subscription Plan: Family",
+    "subscription_plan_Individual": "Subscription Plan: Individual",
+    "subscription_plan_Student": "Subscription Plan: Student",
+    "country_Brazil": "Country: Brazil",
+    "country_France": "Country: France",
+    "country_Germany": "Country: Germany",
+    "country_UK": "Country: UK",
+    "country_US": "Country: US"
+  },
+  "sample_batch_csv": null
+}

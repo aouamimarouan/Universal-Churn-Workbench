@@ -1,0 +1,239 @@
+{
+  "domain_id": "retail_banking",
+  "display_name": "Retail Banking",
+  "description": "European retail banking deposit & product attrition (France, Germany, Spain)",
+  "is_builtin": true,
+  "target_col": "exited",
+  "positive_label": "1",
+  "value_column": "balance",
+  "value_label": "Deposit Balance ($)",
+  "optimal_threshold": 0.21,
+  "risk_tiers": {
+    "low_max": 0.21,
+    "medium_max": 0.5
+  },
+  "calibration_method": "isotonic",
+  "business_assumptions": {
+    "retention_cost": 50.0,
+    "saved_customer_value": 500.0,
+    "save_rate": 0.4
+  },
+  "test_metrics": {
+    "pr_auc": 0.7247,
+    "roc_auc": 0.893,
+    "brier_score": 0.0926,
+    "net_profit_optimal": 25400.0,
+    "net_profit_default_050": 21850.0
+  },
+  "input_schema": [
+    {
+      "name": "geography",
+      "label": "Market",
+      "kind": "categorical",
+      "options": [
+        "France",
+        "Germany",
+        "Spain"
+      ],
+      "default": "Germany"
+    },
+    {
+      "name": "gender",
+      "label": "Gender",
+      "kind": "categorical",
+      "options": [
+        "Female",
+        "Male"
+      ],
+      "default": "Female"
+    },
+    {
+      "name": "age",
+      "label": "Customer Age",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 18,
+      "max": 95,
+      "default": 44,
+      "step": 1
+    },
+    {
+      "name": "tenure",
+      "label": "Tenure (Years)",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 20,
+      "default": 5,
+      "step": 1
+    },
+    {
+      "name": "num_of_products",
+      "label": "Products Held",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 1,
+      "max": 4,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "name": "is_active_member",
+      "label": "Active Member",
+      "kind": "binary",
+      "options": [
+        0,
+        1
+      ],
+      "default": 1
+    },
+    {
+      "name": "has_cr_card",
+      "label": "Credit Card Holder",
+      "kind": "binary",
+      "options": [
+        0,
+        1
+      ],
+      "default": 1
+    },
+    {
+      "name": "balance",
+      "label": "Account Balance ($)",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 0.0,
+      "max": 300000.0,
+      "default": 109500.0,
+      "step": 1000.0
+    },
+    {
+      "name": "estimated_salary",
+      "label": "Estimated Salary ($)",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 0.0,
+      "max": 250000.0,
+      "default": 88500.0,
+      "step": 1000.0
+    },
+    {
+      "name": "credit_score",
+      "label": "Credit Score",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 300,
+      "max": 900,
+      "default": 635,
+      "step": 5
+    }
+  ],
+  "feature_names_out": [
+    "credit_score",
+    "age",
+    "tenure",
+    "balance",
+    "num_of_products",
+    "estimated_salary",
+    "balance_to_salary",
+    "tenure_by_age",
+    "products_per_tenure",
+    "has_cr_card",
+    "is_active_member",
+    "is_zero_balance",
+    "geography_France",
+    "geography_Germany",
+    "geography_Spain",
+    "gender_Female",
+    "gender_Male"
+  ],
+  "feature_labels": {
+    "age": "Customer Age",
+    "num_of_products": "Number of Products",
+    "is_active_member": "Active Member Status",
+    "geography_Germany": "Germany Market",
+    "geography_France": "France Market",
+    "geography_Spain": "Spain Market",
+    "gender_Female": "Gender (Female)",
+    "gender_Male": "Gender (Male)",
+    "balance": "Account Balance",
+    "balance_to_salary": "Balance-to-Salary Ratio",
+    "estimated_salary": "Estimated Salary",
+    "credit_score": "Credit Score",
+    "tenure": "Tenure (Years)",
+    "tenure_by_age": "Tenure-to-Age Ratio",
+    "products_per_tenure": "Products per Year",
+    "has_cr_card": "Credit Card Holder",
+    "is_zero_balance": "Zero-Balance Account"
+  },
+  "global_shap_drivers": [
+    {
+      "feature": "age",
+      "label": "Customer Age",
+      "mean_abs_shap": 0.884
+    },
+    {
+      "feature": "num_of_products",
+      "label": "Number of Products",
+      "mean_abs_shap": 0.706
+    },
+    {
+      "feature": "is_active_member",
+      "label": "Active Member Status",
+      "mean_abs_shap": 0.402
+    },
+    {
+      "feature": "gender_Female",
+      "label": "Gender (Female)",
+      "mean_abs_shap": 0.248
+    },
+    {
+      "feature": "geography_Germany",
+      "label": "Germany Market",
+      "mean_abs_shap": 0.215
+    },
+    {
+      "feature": "balance_to_salary",
+      "label": "Balance-to-Salary Ratio",
+      "mean_abs_shap": 0.198
+    },
+    {
+      "feature": "balance",
+      "label": "Account Balance",
+      "mean_abs_shap": 0.176
+    },
+    {
+      "feature": "credit_score",
+      "label": "Credit Score",
+      "mean_abs_shap": 0.116
+    },
+    {
+      "feature": "estimated_salary",
+      "label": "Estimated Salary",
+      "mean_abs_shap": 0.114
+    },
+    {
+      "feature": "tenure_by_age",
+      "label": "Tenure-to-Age Ratio",
+      "mean_abs_shap": 0.109
+    }
+  ],
+  "audit_summary": {
+    "dropped_columns": [
+      "row_number",
+      "customer_id",
+      "surname",
+      "complain",
+      "satisfaction_score",
+      "card_type",
+      "points_earned"
+    ],
+    "leakage_warnings": [
+      "Complain (complain): Single-feature AUC=0.998, |r|=0.996"
+    ],
+    "id_warnings": [
+      "RowNumber, CustomerId, Surname: Administrative identifiers dropped"
+    ]
+  },
+  "sample_batch_csv": "data/sample_customers_batch.csv"
+}

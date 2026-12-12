@@ -1,0 +1,308 @@
+{
+  "domain_id": "netflix",
+  "display_name": "Netflix",
+  "description": "Calibrated customer churn model with ROI threshold optimization",
+  "is_builtin": false,
+  "target_col": "churned",
+  "positive_label": "1",
+  "value_column": "monthly_fee",
+  "value_label": "Monthly Fee ($)",
+  "optimal_threshold": 0.12,
+  "risk_tiers": {
+    "low_max": 0.12,
+    "medium_max": 0.5
+  },
+  "calibration_method": "isotonic",
+  "business_assumptions": {
+    "retention_cost": 15.0,
+    "saved_customer_value": 150.0,
+    "save_rate": 0.35
+  },
+  "test_metrics": {
+    "pr_auc": 0.997,
+    "roc_auc": 0.9968,
+    "brier_score": 0.0093,
+    "brier_raw_val": 0.0067,
+    "net_profit_optimal": 13875.0,
+    "net_profit_default_050": 13837.5,
+    "train_rows": 3500,
+    "val_rows": 750,
+    "test_rows": 750,
+    "churn_rate": 0.503
+  },
+  "audit_summary": {
+    "dropped_columns": [
+      "customer_id"
+    ],
+    "leakage_warnings": [],
+    "id_warnings": [
+      "customer_id (customer_id): Column name 'customer_id' matches an identifier/PII pattern."
+    ]
+  },
+  "global_shap_drivers": [
+    {
+      "feature": "avg_watch_time_per_day",
+      "label": "Avg Watch Time Per Day",
+      "mean_abs_shap": 2.4807
+    },
+    {
+      "feature": "watch_hours",
+      "label": "Watch Hours",
+      "mean_abs_shap": 2.2067
+    },
+    {
+      "feature": "last_login_days",
+      "label": "Last Login Days",
+      "mean_abs_shap": 2.1674
+    },
+    {
+      "feature": "number_of_profiles",
+      "label": "Number Of Profiles",
+      "mean_abs_shap": 1.7186
+    },
+    {
+      "feature": "monthly_fee",
+      "label": "Monthly Fee",
+      "mean_abs_shap": 1.3115
+    },
+    {
+      "feature": "payment_method_Crypto",
+      "label": "Payment Method: Crypto",
+      "mean_abs_shap": 0.8103
+    },
+    {
+      "feature": "payment_method_Gift Card",
+      "label": "Payment Method: Gift Card",
+      "mean_abs_shap": 0.6786
+    },
+    {
+      "feature": "subscription_type_Basic",
+      "label": "Subscription Type: Basic",
+      "mean_abs_shap": 0.1911
+    },
+    {
+      "feature": "age",
+      "label": "Age",
+      "mean_abs_shap": 0.0534
+    },
+    {
+      "feature": "device_TV",
+      "label": "Device: TV",
+      "mean_abs_shap": 0.0257
+    }
+  ],
+  "input_schema": [
+    {
+      "name": "age",
+      "label": "Age",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 9,
+      "max": 88,
+      "default": 44,
+      "step": 1
+    },
+    {
+      "name": "watch_hours",
+      "label": "Watch Hours",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 0.0,
+      "max": 138.0,
+      "default": 8.0,
+      "step": 1.0
+    },
+    {
+      "name": "last_login_days",
+      "label": "Last Login Days",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 75,
+      "default": 30,
+      "step": 1
+    },
+    {
+      "name": "monthly_fee",
+      "label": "Monthly Fee",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 4.5,
+      "max": 22.49,
+      "default": 13.99,
+      "step": 1.0
+    },
+    {
+      "name": "number_of_profiles",
+      "label": "Number Of Profiles",
+      "kind": "numeric",
+      "dtype": "int",
+      "min": 0,
+      "max": 7,
+      "default": 3,
+      "step": 1
+    },
+    {
+      "name": "avg_watch_time_per_day",
+      "label": "Avg Watch Time Per Day",
+      "kind": "numeric",
+      "dtype": "float",
+      "min": 0.0,
+      "max": 123.03,
+      "default": 0.29,
+      "step": 1.0
+    },
+    {
+      "name": "gender",
+      "label": "Gender",
+      "kind": "categorical",
+      "options": [
+        "Female",
+        "Male",
+        "Other"
+      ],
+      "default": "Female"
+    },
+    {
+      "name": "subscription_type",
+      "label": "Subscription Type",
+      "kind": "categorical",
+      "options": [
+        "Basic",
+        "Premium",
+        "Standard"
+      ],
+      "default": "Premium"
+    },
+    {
+      "name": "region",
+      "label": "Region",
+      "kind": "categorical",
+      "options": [
+        "Africa",
+        "Asia",
+        "Europe",
+        "North America",
+        "Oceania",
+        "South America"
+      ],
+      "default": "South America"
+    },
+    {
+      "name": "device",
+      "label": "Device",
+      "kind": "categorical",
+      "options": [
+        "Desktop",
+        "Laptop",
+        "Mobile",
+        "TV",
+        "Tablet"
+      ],
+      "default": "Tablet"
+    },
+    {
+      "name": "payment_method",
+      "label": "Payment Method",
+      "kind": "categorical",
+      "options": [
+        "Credit Card",
+        "Crypto",
+        "Debit Card",
+        "Gift Card",
+        "PayPal"
+      ],
+      "default": "Debit Card"
+    },
+    {
+      "name": "favorite_genre",
+      "label": "Favorite Genre",
+      "kind": "categorical",
+      "options": [
+        "Action",
+        "Comedy",
+        "Documentary",
+        "Drama",
+        "Horror",
+        "Romance",
+        "Sci-Fi"
+      ],
+      "default": "Drama"
+    }
+  ],
+  "feature_names_out": [
+    "age",
+    "watch_hours",
+    "last_login_days",
+    "monthly_fee",
+    "number_of_profiles",
+    "avg_watch_time_per_day",
+    "gender_Female",
+    "gender_Male",
+    "gender_Other",
+    "subscription_type_Basic",
+    "subscription_type_Premium",
+    "subscription_type_Standard",
+    "region_Africa",
+    "region_Asia",
+    "region_Europe",
+    "region_North America",
+    "region_Oceania",
+    "region_South America",
+    "device_Desktop",
+    "device_Laptop",
+    "device_Mobile",
+    "device_TV",
+    "device_Tablet",
+    "payment_method_Credit Card",
+    "payment_method_Crypto",
+    "payment_method_Debit Card",
+    "payment_method_Gift Card",
+    "payment_method_PayPal",
+    "favorite_genre_Action",
+    "favorite_genre_Comedy",
+    "favorite_genre_Documentary",
+    "favorite_genre_Drama",
+    "favorite_genre_Horror",
+    "favorite_genre_Romance",
+    "favorite_genre_Sci-Fi"
+  ],
+  "feature_labels": {
+    "age": "Age",
+    "watch_hours": "Watch Hours",
+    "last_login_days": "Last Login Days",
+    "monthly_fee": "Monthly Fee",
+    "number_of_profiles": "Number Of Profiles",
+    "avg_watch_time_per_day": "Avg Watch Time Per Day",
+    "gender_Female": "Gender: Female",
+    "gender_Male": "Gender: Male",
+    "gender_Other": "Gender: Other",
+    "subscription_type_Basic": "Subscription Type: Basic",
+    "subscription_type_Premium": "Subscription Type: Premium",
+    "subscription_type_Standard": "Subscription Type: Standard",
+    "region_Africa": "Region: Africa",
+    "region_Asia": "Region: Asia",
+    "region_Europe": "Region: Europe",
+    "region_North America": "Region: North America",
+    "region_Oceania": "Region: Oceania",
+    "region_South America": "Region: South America",
+    "device_Desktop": "Device: Desktop",
+    "device_Laptop": "Device: Laptop",
+    "device_Mobile": "Device: Mobile",
+    "device_TV": "Device: TV",
+    "device_Tablet": "Device: Tablet",
+    "payment_method_Credit Card": "Payment Method: Credit Card",
+    "payment_method_Crypto": "Payment Method: Crypto",
+    "payment_method_Debit Card": "Payment Method: Debit Card",
+    "payment_method_Gift Card": "Payment Method: Gift Card",
+    "payment_method_PayPal": "Payment Method: PayPal",
+    "favorite_genre_Action": "Favorite Genre: Action",
+    "favorite_genre_Comedy": "Favorite Genre: Comedy",
+    "favorite_genre_Documentary": "Favorite Genre: Documentary",
+    "favorite_genre_Drama": "Favorite Genre: Drama",
+    "favorite_genre_Horror": "Favorite Genre: Horror",
+    "favorite_genre_Romance": "Favorite Genre: Romance",
+    "favorite_genre_Sci-Fi": "Favorite Genre: Sci-Fi"
+  },
+  "sample_batch_csv": null
+}
