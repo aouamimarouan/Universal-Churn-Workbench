@@ -1,0 +1,39 @@
+{
+  "optimal_threshold": 0.21,
+  "risk_tiers": {
+    "low_max": 0.21,
+    "medium_max": 0.5
+  },
+  "calibration_method": "isotonic",
+  "business_assumptions": {
+    "retention_cost": 50.0,
+    "saved_customer_value": 500.0,
+    "save_rate": 0.4
+  },
+  "test_metrics": {
+    "pr_auc": 0.7247,
+    "roc_auc": 0.893,
+    "brier_score": 0.0926,
+    "net_profit_optimal": 25400.0,
+    "net_profit_default_050": 21850.0
+  },
+  "feature_names_out": [
+    "credit_score",
+    "age",
+    "tenure",
+    "balance",
+    "num_of_products",
+    "estimated_salary",
+    "balance_to_salary",
+    "tenure_by_age",
+    "products_per_tenure",
+    "has_cr_card",
+    "is_active_member",
+    "is_zero_balance",
+    "geography_France",
+    "geography_Germany",
+    "geography_Spain",
+    "gender_Female",
+    "gender_Male"
+  ]
+}

@@ -1,0 +1,11 @@
+# Core ML & Data Stack (matches Google Colab Python 3.13 runtime 1-to-1)
+-r requirements-colab.txt
+
+# Local PC Serving, Dashboard & Testing Stack
+fastapi>=0.115.11
+uvicorn>=0.34.0
+pydantic>=2.11.0
+python-multipart>=0.0.20
+streamlit>=1.44.0
+httpx>=0.28.1
+pytest>=8.3.5
