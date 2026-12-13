@@ -58,7 +58,7 @@ def render_governance_page(domain_cfg: dict[str, Any], all_domains: list[dict[st
                     .mark_bar(color="#0F2942", cornerRadiusEnd=4, height=22)
                     .encode(
                         x=alt.X("Mean |SHAP|:Q", title="Mean |SHAP| Impact", axis=alt.Axis(gridColor="#F1F5F9")),
-                        y=alt.Y("Feature:N", sort="-x", title=None),
+                        y=alt.Y("Feature:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
                         tooltip=["Feature", "Mean |SHAP|"],
                     )
                     .properties(height=275)

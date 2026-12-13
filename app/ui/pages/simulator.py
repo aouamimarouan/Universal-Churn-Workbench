@@ -311,7 +311,7 @@ def render_simulator_page(domain_cfg: dict[str, Any], econ: dict[str, Any]) -> N
             exp_saved = prob * econ["save_rate"] * econ["saved_value"]
             exp_profit = exp_saved - econ["retention_cost"]
             profit_color = "#065F46" if exp_profit >= 0 else "#64748B"
-            profit_sign = "+" if exp_profit >= 0 else ""
+            profit_str = f"+${exp_profit:,.2f}" if exp_profit >= 0 else f"-${abs(exp_profit):,.2f}"
 
             st.markdown(
                 f"""
@@ -326,7 +326,7 @@ def render_simulator_page(domain_cfg: dict[str, Any], econ: dict[str, Any]) -> N
                     </div>
                     <div class="rw-kpi">
                         <div class="rw-kpi-label">Expected Profit</div>
-                        <div class="rw-kpi-value" style="color:{profit_color};">{profit_sign}${exp_profit:,.2f}</div>
+                        <div class="rw-kpi-value" style="color:{profit_color};">{profit_str}</div>
                     </div>
                 </div>
                 """,

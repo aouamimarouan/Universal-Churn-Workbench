@@ -410,10 +410,12 @@ def _render_step_5_results() -> None:
             delta_color="off",
             help=METRIC_TOOLTIPS["brier"],
         )
+        opt_profit = float(tm.get("net_profit_optimal", 0.0))
+        opt_profit_str = f"${opt_profit:,.0f}" if opt_profit >= 0 else f"-${abs(opt_profit):,.0f}"
         m4.metric(
             "Training Cutoff (Fixed)",
             f"{float(cfg.get('optimal_threshold', 0.5))*100:.0f}%",
-            delta=f"Holdout profit: ${tm.get('net_profit_optimal', 0.0):,.0f}",
+            delta=f"Holdout profit: {opt_profit_str}",
             delta_color="off",
             help=METRIC_TOOLTIPS["cutoff"],
         )
@@ -427,7 +429,7 @@ def _render_step_5_results() -> None:
                 .mark_bar(color="#0F2942", cornerRadiusEnd=4, height=22)
                 .encode(
                     x=alt.X("mean_abs_shap:Q", title="Mean |SHAP| Impact"),
-                    y=alt.Y("label:N", sort="-x", title=None),
+                    y=alt.Y("label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
                     tooltip=["label", "mean_abs_shap"],
                 )
                 .properties(height=220)

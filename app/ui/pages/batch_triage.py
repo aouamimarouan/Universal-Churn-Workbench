@@ -138,7 +138,7 @@ def render_batch_triage_page(domain_cfg: dict[str, Any], econ: dict[str, Any]) -
     contact_n = int(contact_mask.sum())
     contact_pct = (contact_n / total_n * 100.0) if total_n else 0.0
     total_exp_profit = float(scored_view.loc[contact_mask, "Expected Profit ($)"].sum())
-    profit_sign = "+" if total_exp_profit >= 0 else ""
+    profit_str = f"+${total_exp_profit:,.0f}" if total_exp_profit >= 0 else f"-${abs(total_exp_profit):,.0f}"
 
     val_col_name = domain_cfg.get("value_column")
     matched_val_col = (
@@ -168,7 +168,7 @@ def render_batch_triage_page(domain_cfg: dict[str, Any], econ: dict[str, Any]) -
     k3.markdown(
         f'<div class="rw-summary-card rw-summary-profit"><div class="rw-summary-label">Expected Net Profit</div>'
         f'<div class="rw-summary-num" style="color:{"#065F46" if total_exp_profit >= 0 else "#991B1B"};">'
-        f'{profit_sign}${total_exp_profit:,.0f}</div>'
+        f'{profit_str}</div>'
         f'<div class="rw-summary-sub">Outreach cost: ${contact_n * econ["retention_cost"]:,.0f}</div></div>',
         unsafe_allow_html=True,
     )
