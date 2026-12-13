@@ -10,11 +10,42 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import httpx
 
 API_URL = os.getenv("CHURN_API_URL", "http://127.0.0.1:8000")
+
+
+def _use_inprocess_api() -> bool:
+    """Use FastAPI in-process ASGI client on Streamlit Cloud or when explicitly requested."""
+    mode = os.getenv("CHURN_API_MODE", "").strip().lower()
+    if mode == "inprocess":
+        return True
+    if mode == "http":
+        return False
+    # Auto-enable on Streamlit Community Cloud when no external CHURN_API_URL is configured
+    if Path("/mount/src").exists() and not os.getenv("CHURN_API_URL", "").strip():
+        return True
+    return False
+
+
+@lru_cache(maxsize=1)
+def _get_inprocess_client() -> Any:
+    from fastapi.testclient import TestClient
+    from app.api import app as fastapi_app
+
+    return TestClient(fastapi_app)
+
+
+def _send(method: str, path: str, timeout: float, **kwargs: Any) -> httpx.Response:
+    if _use_inprocess_api():
+        client = _get_inprocess_client()
+        return client.request(method, path, **kwargs)
+    with httpx.Client(timeout=timeout, trust_env=False) as client:
+        return client.request(method, f"{API_URL}{path}", **kwargs)
 
 
 @dataclass
@@ -49,14 +80,9 @@ def _friendly_network_error(exc: Exception) -> str:
     return f"Unable to reach the API server: {exc}"
 
 
-def _client(timeout: float) -> httpx.Client:
-    return httpx.Client(timeout=timeout, trust_env=False)
-
-
 def get_health() -> ApiResult:
     try:
-        with _client(2.5) as client:
-            resp = client.get(f"{API_URL}/health")
+        resp = _send("GET", "/health", timeout=2.5)
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
@@ -66,8 +92,7 @@ def get_health() -> ApiResult:
 
 def list_domains() -> ApiResult:
     try:
-        with _client(4.0) as client:
-            resp = client.get(f"{API_URL}/domains")
+        resp = _send("GET", "/domains", timeout=4.0)
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
@@ -77,11 +102,12 @@ def list_domains() -> ApiResult:
 
 def predict_single(domain_id: str, features: dict[str, Any]) -> ApiResult:
     try:
-        with _client(15.0) as client:
-            resp = client.post(
-                f"{API_URL}/domains/{domain_id}/predict",
-                json={"features": features},
-            )
+        resp = _send(
+            "POST",
+            f"/domains/{domain_id}/predict",
+            timeout=15.0,
+            json={"features": features},
+        )
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
@@ -91,11 +117,12 @@ def predict_single(domain_id: str, features: dict[str, Any]) -> ApiResult:
 
 def predict_batch(domain_id: str, records: list[dict[str, Any]]) -> ApiResult:
     try:
-        with _client(60.0) as client:
-            resp = client.post(
-                f"{API_URL}/domains/{domain_id}/predict-batch",
-                json={"records": records},
-            )
+        resp = _send(
+            "POST",
+            f"/domains/{domain_id}/predict-batch",
+            timeout=60.0,
+            json={"records": records},
+        )
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
@@ -105,12 +132,13 @@ def predict_batch(domain_id: str, records: list[dict[str, Any]]) -> ApiResult:
 
 def inspect_csv(file_name: str, file_bytes: bytes, target_col: str) -> ApiResult:
     try:
-        with _client(20.0) as client:
-            resp = client.post(
-                f"{API_URL}/domains/inspect",
-                files={"file": (file_name, file_bytes, "text/csv")},
-                data={"target_col": target_col},
-            )
+        resp = _send(
+            "POST",
+            "/domains/inspect",
+            timeout=20.0,
+            files={"file": (file_name, file_bytes, "text/csv")},
+            data={"target_col": target_col},
+        )
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
@@ -131,21 +159,22 @@ def train_domain(
     description: str,
 ) -> ApiResult:
     try:
-        with _client(90.0) as client:
-            resp = client.post(
-                f"{API_URL}/domains/train",
-                files={"file": (file_name, file_bytes, "text/csv")},
-                data={
-                    "domain_name": domain_name,
-                    "target_col": target_col,
-                    "selected_features_json": json.dumps(selected_features),
-                    "value_column": value_column,
-                    "retention_cost": str(retention_cost),
-                    "saved_customer_value": str(saved_customer_value),
-                    "save_rate": str(save_rate),
-                    "description": description,
-                },
-            )
+        resp = _send(
+            "POST",
+            "/domains/train",
+            timeout=90.0,
+            files={"file": (file_name, file_bytes, "text/csv")},
+            data={
+                "domain_name": domain_name,
+                "target_col": target_col,
+                "selected_features_json": json.dumps(selected_features),
+                "value_column": value_column,
+                "retention_cost": str(retention_cost),
+                "saved_customer_value": str(saved_customer_value),
+                "save_rate": str(save_rate),
+                "description": description,
+            },
+        )
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
@@ -155,8 +184,7 @@ def train_domain(
 
 def delete_domain(domain_id: str) -> ApiResult:
     try:
-        with _client(15.0) as client:
-            resp = client.delete(f"{API_URL}/domains/{domain_id}")
+        resp = _send("DELETE", f"/domains/{domain_id}", timeout=15.0)
         if resp.status_code == 200:
             return ApiResult(ok=True, data=resp.json(), status_code=200)
         return ApiResult(ok=False, error=_friendly_http_error(resp), status_code=resp.status_code)
