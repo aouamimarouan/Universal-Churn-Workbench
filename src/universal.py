@@ -654,6 +654,27 @@ def ensure_builtin_retail_banking_domain(
     return target_dir
 
 
+def _patch_loaded_sklearn_estimator(est: Any) -> None:
+    """Backfill internal attributes expected by newer scikit-learn (>=1.7) on 1.6-pickled estimators."""
+    from sklearn.impute import SimpleImputer
+
+    if isinstance(est, SimpleImputer) and not hasattr(est, "_fill_dtype"):
+        if hasattr(est, "_fit_dtype"):
+            est._fill_dtype = est._fit_dtype
+        elif hasattr(est, "statistics_"):
+            est._fill_dtype = est.statistics_.dtype
+        else:
+            est._fill_dtype = object
+
+    if hasattr(est, "steps") and isinstance(est.steps, list):
+        for _, step in est.steps:
+            _patch_loaded_sklearn_estimator(step)
+    if hasattr(est, "transformers_") and isinstance(est.transformers_, list):
+        for _, trans, _ in est.transformers_:
+            if trans not in ("drop", "passthrough") and trans is not None:
+                _patch_loaded_sklearn_estimator(trans)
+
+
 class DomainRegistry:
     """Discovers, caches, and loads trained churn domain packs from models/domains/."""
 
@@ -715,7 +736,9 @@ class DomainRegistry:
             _ct._RemainderColsList = _RemainderColsList
 
         preprocessor = joblib.load(prep_path)
+        _patch_loaded_sklearn_estimator(preprocessor)
         calibrator = joblib.load(cal_path)
+        _patch_loaded_sklearn_estimator(calibrator)
         xgb_clf = xgb.XGBClassifier()
         xgb_clf.load_model(xgb_path)
 
