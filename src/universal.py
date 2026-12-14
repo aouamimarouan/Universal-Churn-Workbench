@@ -705,6 +705,15 @@ class DomainRegistry:
         with open(cfg_path, "r", encoding="utf-8") as f:
             cfg = json.load(f)
 
+        # Compatibility shim for loading scikit-learn 1.6 pickled ColumnTransformers on newer sklearn (>=1.7)
+        import sklearn.compose._column_transformer as _ct
+
+        if not hasattr(_ct, "_RemainderColsList"):
+            class _RemainderColsList(list):
+                pass
+
+            _ct._RemainderColsList = _RemainderColsList
+
         preprocessor = joblib.load(prep_path)
         calibrator = joblib.load(cal_path)
         xgb_clf = xgb.XGBClassifier()

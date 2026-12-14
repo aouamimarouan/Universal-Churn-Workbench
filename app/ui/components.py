@@ -51,18 +51,17 @@ def render_compact_header(
         cutoff_pill = f'<span class="rw-pill rw-pill-neutral rw-tabular">{tag}: {eff_pct:.0f}%</span>'
 
     st.markdown(
-        f"""
-        <div class="rw-header">
-            <div class="rw-header-left">
-                <h1 class="rw-header-title">Retention Workbench</h1>
-                <span class="rw-header-domain">{domain_name}</span>
-            </div>
-            <div class="rw-header-right">
-                {cutoff_pill}
-                {api_pill}
-            </div>
-        </div>
-        """,
+        (
+            '<div class="rw-header">'
+            '<div class="rw-header-left">'
+            '<h1 class="rw-header-title">Retention Workbench</h1>'
+            f'<span class="rw-header-domain">{domain_name}</span>'
+            '</div>'
+            '<div class="rw-header-right">'
+            f'{cutoff_pill}{api_pill}'
+            '</div>'
+            '</div>'
+        ),
         unsafe_allow_html=True,
     )
 
