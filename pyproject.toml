@@ -1,8 +1,9 @@
 [project]
-name = "bank-customer-churn"
-version = "0.1.0"
-description = "End-to-end Bank Customer Churn ML pipeline, FastAPI service, and Streamlit dashboard"
-requires-python = ">=3.13,<3.14"
+name = "universal-churn-workbench"
+version = "2.0.0"
+description = "Multi-domain customer churn intelligence platform with automated leakage detection, probability calibration, ROI thresholding, SHAP explainability, FastAPI, and Streamlit."
+readme = "README.md"
+requires-python = ">=3.13"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -1,73 +1,112 @@
-# Universal Customer Churn & Retention Workbench (V2)
+# Universal Customer Churn & Retention Workbench
 
-An end-to-end **multi-domain churn intelligence platform** featuring automated post-event target leakage detection, post-hoc probability calibration, expected-value ROI thresholding, per-account SHAP attributions, a **FastAPI** multi-domain service, and an enterprise **Streamlit** retention workbench.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://universal-churn-workbench1.streamlit.app/)
+[![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Multi--Domain%20API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Tests](https://img.shields.io/badge/pytest-21%20passing-2EA44F)](tests/)
 
-Ships preloaded with a Colab-trained **Retail Banking** flagship model (`ROC-AUC 0.893`, `PR-AUC 0.725`, `Brier 0.093`) and includes an on-device **Mini-AutoML Studio** that trains, calibrates, and generates interactive simulators and batch triage tools for **any subscription or customer CSV** (e.g., Spotify streaming, SaaS, Telecom, E-commerce) in seconds.
+An end-to-end **multi-domain customer churn intelligence platform** that combines automated post-event target leakage detection, post-hoc probability calibration, expected-value ROI thresholding, per-account SHAP explainability, a **FastAPI** inference/training service, and a modular **Streamlit** workbench.
 
----
-
-## Platform Capabilities
-
-1. **Multi-Domain Model Registry (`src/universal.py` & `models/domains/<domain_id>/`):**
-   - Preloads **Retail Banking** out of the box and registers unlimited custom user-trained domain packs (`preprocessor.joblib`, `xgb_model.ubj`, `calibrator.joblib`, `domain_config.json`).
-2. **Automated Hygiene, ID & Post-Event Leakage Scanner (`inspect_dataset`):**
-   - Parses flexible 2-class targets (`0/1`, `True/False`, `"Yes"/"No"`, `"Cancelled"/"Active"`).
-   - Auto-excludes administrative identifiers/PII (`user_id`, `customer_id`, `email`, primary keys) and constant columns.
-   - Automatically flags and blocks **post-event target leakage** across both numeric features (single-feature `ROC-AUC >= 0.95` or `|r| >= 0.90`, such as banking `Complain` at `AUC = 0.998`) and categorical features (smoothed leave-one-out empirical-Bayes AUC, such as `exit_survey_submitted` at `AUC = 0.987`).
-3. **On-Device Universal Auto-Trainer & Calibrator (`src/trainer.py`):**
-   - Executes a leakage-free `70 / 15 / 15` stratified split, builds a dynamic `ColumnTransformer`, fits cost-sensitive `XGBoost (Balanced)`, selects between **Isotonic** and **Platt (`sigmoid`)** calibration on Validation Brier score, sweeps expected-value ROI cutoffs, and exports holdout test metrics + global SHAP attributions.
-4. **4-Tab Enterprise Streamlit Workbench (`app/dashboard.py`):**
-   - **Account Simulator:** Dynamically renders domain-specific dropdowns, toggles, sliders, 1-click scenario presets, dual-marker ROI gauge, expected net benefit KPIs, and directional Top 3 SHAP bars.
-   - **Portfolio Batch Triage:** Domain-validated CSV upload (with 1-click Banking & Spotify sample cohorts + downloadable CSV templates), At-Risk Value & Projected Net ROI cards, 3 Altair cohort charts, outreach capacity Top-N slider, and prioritized CSV export.
-   - **Train New Domain:** Guided 3-step Mini-AutoML studio with live leakage warnings, feature selection, custom unit economics, holdout scorecard, and 1-click domain activation.
-   - **Model Governance:** Global SHAP attribution charts, blocked leakage audit trails, and cross-domain registry comparison.
+Ships preloaded with a Colab-benchmarked **Retail Banking** flagship model (`ROC-AUC 0.893`, `PR-AUC 0.725`, `Brier 0.093`) and **Spotify Streaming** demo, plus a guided **5-step Mini-AutoML Studio** that trains, calibrates, and deploys interactive simulators and batch triage tools for **any historical customer CSV** in seconds.
 
 ---
 
-## Multi-Domain FastAPI Reference (`app/api.py`)
+## Live Demo
 
-| Method & Endpoint | Description |
+Try the live application (no setup required):
+**https://universal-churn-workbench1.streamlit.app/**
+
+---
+
+## Architecture & Folder Structure
+
+```text
+universal-churn-workbench/
+├── .streamlit/
+│   └── config.toml                 # Light SaaS theme & toolbar config
+├── app/
+│   ├── api.py                      # Multi-domain FastAPI service (V1 + V2 endpoints)
+│   ├── dashboard.py                # Thin Streamlit entry point
+│   └── ui/                         # Modular UI (pages/, components, state, styles, API client)
+├── src/
+│   ├── features.py                 # Leakage-free feature engineering & ColumnTransformer
+│   ├── universal.py                # DomainRegistry, ID/PII & leakage scanner
+│   └── trainer.py                  # Universal XGBoost Auto-Trainer, calibrator & ROI sweep
+├── scripts/
+│   ├── ingest.py                   # KaggleHub dataset downloader
+│   ├── generate_samples.py         # Synthetic Spotify dataset generator
+│   └── start.sh                    # Docker entrypoint (FastAPI + Streamlit)
+├── models/domains/                 # Self-contained domain packs (.ubj, .joblib, domain_config.json)
+├── data/samples/                   # Ready-to-test sample CSV cohorts
+├── notebooks/                      # Colab EDA (01_eda.ipynb) & CV benchmarks (02_experiments.ipynb)
+└── tests/                          # 21 automated pytest unit & API integration tests
+```
+
+### Key ML Engineering Highlights
+- **Automated Leakage Audit:** Detects post-event leakage across both numeric (`ROC-AUC >= 0.95` / `|r| >= 0.90`, e.g., banking `Complain` at `99.86%` match) and categorical features (smoothed leave-one-out empirical-Bayes AUC), plus ID/PII and constant columns.
+- **Zero Train–Serve Skew:** Feature transformations live inside serialized `ColumnTransformer` pipelines (`src/features.py` & `src/trainer.py`), with OS-independent XGBoost UBJSON (`.ubj`) exports.
+- **Probability Calibration & ROI Thresholding:** Selects between Isotonic and Platt (`sigmoid`) calibration via Validation Brier score, then replaces the arbitrary `0.50` cutoff with an expected-value retention threshold (`0.21` on Retail Banking → **+$3,550 / +16.2%** holdout net profit lift).
+- **Per-Account Explainability:** Real-time `shap.TreeExplainer` top-3 directional risk drivers on both single-account simulations and batch triage.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
 | :--- | :--- |
-| `GET /health` | Service health, registered domain IDs, default threshold, and SHAP status |
-| `GET /domains` | Lists all registered domains and full UI/feature schemas |
-| `GET /domains/{domain_id}` | Returns `domain_config.json` for a specific domain |
-| `POST /domains/inspect` | Audits an uploaded CSV for IDs, target balance, and suspected leakage |
-| `POST /domains/train` | Trains, calibrates, and registers a new domain model pack over HTTP |
-| `POST /domains/{domain_id}/predict` | Dynamic schema-validated single-account prediction + top 3 SHAP drivers |
-| `POST /domains/{domain_id}/predict-batch` | Vectorized batch scoring for any registered domain |
-| `DELETE /domains/{domain_id}` | Removes a custom user-trained domain (protects built-in `retail_banking`) |
-| `POST /predict`, `POST /predict-batch` | V1 backward-compatible endpoints for `retail_banking` |
+| **ML & Explainability** | `XGBoost`, `LightGBM`, `scikit-learn`, `imbalanced-learn`, `SHAP`, `joblib` |
+| **Backend API** | `FastAPI`, `Uvicorn`, `Pydantic v2`, `httpx` |
+| **Frontend Workbench** | `Streamlit`, `Altair`, `Pandas`, `NumPy` |
+| **Testing & Packaging** | `pytest`, `uv`, `Docker`, `Streamlit Community Cloud` |
 
 ---
 
-## Flagship Retail Banking Benchmark Summary (`notebooks/`)
-
-- **Leakage Discovery (`01_eda.ipynb`):** `Complain` matched `Exited` on **9,986 / 10,000 rows** ($r \approx 0.996$); dropped alongside IDs and synthetic credit-card columns (`satisfaction_score`, `card_type`, `points_earned`).
-- **5-Fold Stratified CV Winner (`02_experiments.ipynb`):** `XGBoost (Balanced)` (`PR-AUC = 0.6815`, `ROC-AUC = 0.8485`), outperforming `SMOTE`, `LightGBM`, `Random Forest`, and `Logistic Regression`.
-- **Isotonic Calibration & ROI Cutoff (1,500-Row Untouched Test Set):**
-  - Validation Brier score reduced from `0.1398` (raw) to `0.0972` (`0.0926` on Test).
-  - **Test ROC-AUC:** `0.8930` | **Test PR-AUC:** `0.7247`.
-  - **Optimal `0.21` ROI Cutoff** (\$50 outreach cost, \$500 saved value, 40% save rate): **\$25,400** net profit vs. **\$21,850** at `0.50` (**+\$3,550 / +16.2%**).
-
----
-
-## Quickstart (Windows PowerShell)
+## Setup & Installation
 
 ```powershell
-# 1. Setup Python 3.13 virtual environment
-uv python install 3.13
+# 1. Clone the repository
+git clone https://github.com/aouamimarouan/Universal-Churn-Workbench.git
+cd Universal-Churn-Workbench
+
+# 2. Create a Python 3.13+ virtual environment and install dependencies
 uv venv .venv --python 3.13
 uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 
-# 2. Run full 21-test automated pytest suite (V1 + V2 Universal AutoML)
+# 3. (Optional) Copy environment template
+Copy-Item .env.example .env
+
+# 4. Run the 21-test automated test suite
 .\.venv\Scripts\python.exe -m pytest -v
+```
 
-# 3. Preview CLI Auto-Trainer walkthrough on the 1,500-row Spotify dataset
-.\.venv\Scripts\python.exe -m src.trainer
+---
 
-# 4. Start FastAPI Multi-Domain Server (Terminal 1)
-.\.venv\Scripts\python.exe -m uvicorn app.api:app --reload
+## Usage
 
-# 5. Launch Universal Customer Retention Workbench (Terminal 2)
+### Local Development (FastAPI + Streamlit)
+```powershell
+# Terminal 1 — Start FastAPI backend (Swagger docs at http://127.0.0.1:8000/docs)
+.\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000 --reload
+
+# Terminal 2 — Start Streamlit workbench (http://localhost:8501)
 .\.venv\Scripts\python.exe -m streamlit run app/dashboard.py
 ```
+
+### Docker (Single Container)
+```bash
+docker build -t universal-churn-workbench .
+docker run -p 7860:7860 universal-churn-workbench
+```
+
+### Core API Endpoints
+| Method & Endpoint | Description |
+| :--- | :--- |
+| `GET /health` | Service health, registered domains, active threshold & SHAP status |
+| `GET /domains` | List all registered domains and dynamic UI schemas |
+| `GET /domains/{domain_id}` | Full `domain_config.json` metadata & metrics for a domain |
+| `POST /domains/inspect` | Run automated ID/PII & target leakage audit on an uploaded CSV |
+| `POST /domains/train` | Train, calibrate, and register a new domain model pack |
+| `POST /domains/{domain_id}/predict` | Single-account calibrated risk score + top-3 SHAP drivers |
+| `POST /domains/{domain_id}/predict-batch` | Vectorized batch scoring for any registered domain |
+| `DELETE /domains/{domain_id}` | Remove a custom user-trained domain (protects `retail_banking`) |
+| `POST /predict`, `POST /predict-batch` | V1 backward-compatible endpoints for `retail_banking` |

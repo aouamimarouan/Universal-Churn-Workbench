@@ -14,7 +14,7 @@ from app.ui.state import classify_display_risk
 from src.features import to_snake_case
 from src.universal import PROJECT_ROOT
 
-BANK_SAMPLE_BATCH = PROJECT_ROOT / "data" / "sample_customers_batch.csv"
+BANK_SAMPLE_BATCH = PROJECT_ROOT / "data" / "samples" / "sample_customers_batch.csv"
 SPOTIFY_SAMPLE_BATCH = PROJECT_ROOT / "data" / "samples" / "spotify_batch_test.csv"
 
 

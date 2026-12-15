@@ -623,7 +623,7 @@ def _retail_banking_default_schema(threshold_cfg: dict[str, Any]) -> dict[str, A
                 "RowNumber, CustomerId, Surname: Administrative identifiers dropped"
             ],
         },
-        "sample_batch_csv": "data/sample_customers_batch.csv",
+        "sample_batch_csv": "data/samples/sample_customers_batch.csv",
     }
 
 

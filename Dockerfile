@@ -20,7 +20,7 @@ COPY app/ ./app/
 COPY src/ ./src/
 COPY models/ ./models/
 COPY data/ ./data/
-COPY start.sh ./start.sh
+COPY scripts/start.sh ./start.sh
 
 # Ensure LF line endings and writable directories for live domain training
 RUN sed -i 's/\r$//' /app/start.sh \

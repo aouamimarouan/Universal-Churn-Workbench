@@ -102,7 +102,7 @@ def test_predict_batch_and_empty_list_guard() -> None:
     empty_resp = client.post("/predict-batch", json={"customers": []})
     assert empty_resp.status_code == 400
 
-    sample_csv = PROJECT_ROOT / "data" / "sample_customers_batch.csv"
+    sample_csv = PROJECT_ROOT / "data" / "samples" / "sample_customers_batch.csv"
     df = pd.read_csv(sample_csv).rename(columns=to_snake_case)
     records = df[RAW_FEATURE_COLS].to_dict(orient="records")
 

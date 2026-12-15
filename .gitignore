@@ -1,19 +1,47 @@
-# Byte-compiled / cache
+# Byte-compiled / Python caches
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
+env/
+ENV/
 
-# Raw & processed data (pulled reproducibly via kagglehub)
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Raw & processed datasets (reproducibly pulled via scripts/ingest.py)
 data/raw/*.csv
+data/raw/*.parquet
 data/processed/*.csv
 data/processed/*.parquet
 
-# OS / IDE
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Logs & temp files
+*.log
+*.tmp
+
+# OS & IDE files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+*.swp
